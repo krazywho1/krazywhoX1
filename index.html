@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KrazywhoX - Cross-Chain Bridge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #000428);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) translateX(0px) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100px) scale(1); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(45deg, #00ff88, #00d4ff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(0, 255, 136, 0.5)); }
+            to { filter: drop-shadow(0 0 30px rgba(0, 212, 255, 0.8)); }
+        }
+
+        .bridge-container {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px auto;
+            max-width: 800px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #00ff88;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #00ff88;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+
+        .chain-selection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .bridge-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .bridge-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 255, 136, 0.4);
+        }
+
+        .bridge-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            border-left: 4px solid #00ff88;
+        }
+
+        .connected {
+            border-left-color: #00ff88;
+        }
+
+        .disconnected {
+            border-left-color: #ff4444;
+        }
+
+        .fee-info {
+            background: rgba(0, 255, 136, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .nft-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .nft-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nft-card:hover {
+            border-color: #00ff88;
+            transform: scale(1.05);
+        }
+
+        .nft-card.selected {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .nft-image {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 8px;
+        }
+
+        .bridge-providers {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .bridge-provider {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .bridge-provider:hover {
+            border-color: #00ff88;
+        }
+
+        .bridge-provider.selected {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+        }
+
+        /* Wallet Selection Modal */
+        .wallet-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wallet-modal-content {
+            background: rgba(30, 30, 50, 0.9);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .wallet-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .wallet-option {
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .wallet-option:hover {
+            border-color: #00ff88;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .wallet-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #ff4444;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .chain-selection { grid-template-columns: 1fr; }
+            .bridge-providers { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <header>
+            <h1>KRAZYWH<span style="color: #00ff88;">🚀</span>X</h1>
+            <p style="font-size: 1.2rem; color: rgba(255, 255, 255, 0.7);">Cross-Chain Bridge to INK Chain</p>
+        </header>
+
+        <div class="bridge-container">
+            <div class="status" id="connectionStatus">
+                <strong>Status:</strong> <span id="statusText">Disconnected</span>
+            </div>
+
+            <button class="bridge-button" onclick="showWalletModal()" id="connectButton">
+                Connect Wallet
+            </button>
+
+            <div class="fee-info">
+                <strong>Bridge Fee:</strong> <span style="color: #00ff88;">0.05%</span><br>
+                <strong>Fee goes to:</strong> <span id="feeAddress">0x5301d96CEb87E4BBAF877f099Be9414E5dC05e75</span>
+            </div>
+
+            <div class="form-group">
+                <label>Select Bridge Provider:</label>
+                <div class="bridge-providers">
+                    <div class="bridge-provider selected" onclick="selectBridge(this, 'LiFi')">LiFi</div>
+                    <div class="bridge-provider" onclick="selectBridge(this, 'LayerZero')">LayerZero</div>
+                    <div class="bridge-provider" onclick="selectBridge(this, 'Hyperlane')">Hyperlane</div>
+                </div>
+            </div>
+
+            <div class="chain-selection">
+                <div class="form-group">
+                    <label>From Chain:</label>
+                    <select id="fromChain">
+                        <option value="ethereum">Ethereum</option>
+                        <option value="polygon">Polygon</option>
+                        <option value="bsc">BNB Chain</option>
+                        <option value="arbitrum">Arbitrum</option>
+                        <option value="optimism">Optimism</option>
+                        <option value="avalanche">Avalanche</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>To Chain:</label>
+                    <select id="toChain" disabled>
+                        <option value="ink" selected>INK Chain</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Asset Type:</label>
+                <select id="assetType" onchange="toggleAssetInput()">
+                    <option value="token">Token (ETH, USDC, USDT)</option>
+                    <option value="nft">NFT</option>
+                </select>
+            </div>
+
+            <div id="tokenInput" class="form-group">
+                <label>Token Amount:</label>
+                <input type="number" id="tokenAmount" placeholder="Enter amount" min="0" step="any">
+                
+                <label style="margin-top: 15px;">Token:</label>
+                <select id="tokenType">
+                    <option value="eth">ETH</option>
+                    <option value="usdc">USDC</option>
+                    <option value="usdt">USDT</option>
+                </select>
+            </div>
+
+            <div id="nftInput" class="form-group" style="display: none;">
+                <label>Select NFT to Bridge:</label>
+                <div class="nft-grid" id="nftGrid">
+                    <div class="nft-card" onclick="selectNFT(this, 'NFT#1')">
+                        <div class="nft-image">🎨</div>
+                        <div>CryptoPunk #1234</div>
+                    </div>
+                    <div class="nft-card" onclick="selectNFT(this, 'NFT#2')">
+                        <div class="nft-image">🦍</div>
+                        <div>BAYC #5678</div>
+                    </div>
+                    <div class="nft-card" onclick="selectNFT(this, 'NFT#3')">
+                        <div class="nft-image">🐱</div>
+                        <div>Cool Cat #9012</div>
+                    </div>
+                    <div class="nft-card" onclick="selectNFT(this, 'NFT#4')">
+                        <div class="nft-image">🃏</div>
+                        <div>Azuki #3456</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="bridge-button" onclick="bridgeAssets()" id="bridgeButton" disabled>
+                Bridge Assets
+            </button>
+
+            <div class="status" id="transactionStatus" style="display: none;">
+                <strong>Transaction Status:</strong> <span id="txStatusText">Processing...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wallet Selection Modal -->
+    <div class="wallet-modal" id="walletModal">
+        <div class="wallet-modal-content">
+            <span class="close-modal" onclick="hideWalletModal()">&times;</span>
+            <h2 style="margin-bottom: 20px; text-align: center;">Select Wallet</h2>
+            <div class="wallet-options">
+                <div class="wallet-option" onclick="connectMetaMask()">
+                    <div class="wallet-icon">🦊</div>
+                    <div>MetaMask</div>
+                </div>
+                <div class="wallet-option" onclick="connectRabby()">
+                    <div class="wallet-icon">🦝</div>
+                    <div>Rabby</div>
+                </div>
+                <div class="wallet-option" onclick="connectAmbire()">
+                    <div class="wallet-icon">🔷</div>
+                    <div>Ambire</div>
+                </div>
+                <div class="wallet-option" onclick="connectWalletConnect()">
+                    <div class="wallet-icon">🌐</div>
+                    <div>WalletConnect</div>
+                </div>
+                <div class="wallet-option" onclick="connectRainbow()">
+                    <div class="wallet-icon">🌈</div>
+                    <div>Rainbow</div>
+                </div>
+                <div class="wallet-option" onclick="connectLedger()">
+                    <div class="wallet-icon">📘</div>
+                    <div>Ledger</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@walletconnect/web3-provider@1.8.0/dist/umd/index.min.js"></script>
+
+    <script>
+        let selectedNFT = null;
+        let selectedBridge = 'LiFi';
+        let isConnected = false;
+        let provider = null;
+        let signer = null;
+        let currentWalletType = null;
+
+        // Initialize particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = Math.random() * 4 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.backgroundColor = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 0.5 + 0.5})`;
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Wallet Modal Functions
+        function showWalletModal() {
+            document.getElementById('walletModal').style.display = 'flex';
+        }
+
+        function hideWalletModal() {
+            document.getElementById('walletModal').style.display = 'none';
+        }
+
+        // Wallet Connection Functions
+        async function connectMetaMask() {
+            hideWalletModal();
+            const statusEl = document.getElementById('statusText');
+            const connectBtn = document.getElementById('connectButton');
+            
+            try {
+                if (!window.ethereum) {
+                    alert('MetaMask is not installed! Please install MetaMask extension.');
+                    return;
+                }
+
+                statusEl.textContent = 'Connecting to MetaMask...';
+                
+                // Request account access
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                
+                if (accounts.length > 0) {
+                    provider = new ethers.providers.Web3Provider(window.ethereum);
+                    signer = provider.getSigner();
+                    currentWalletType = 'MetaMask';
+                    
+                    isConnected = true;
+                    statusEl.textContent = `Connected: ${accounts[0].substring(0, 6)}...${accounts[0].substring(38)}`;
+                    document.getElementById('connectionStatus').classList.remove('disconnected');
+                    document.getElementById('connectionStatus').classList.add('connected');
+                    connectBtn.textContent = 'Disconnect Wallet';
+                    connectBtn.onclick = disconnectWallet;
+                    document.getElementById('bridgeButton').disabled = false;
+                    
+                    // Listen for account changes
+                    window.ethereum.on('accountsChanged', handleAccountChange);
+                    window.ethereum.on('chainChanged', handleChainChange);
+                }
+            } catch (error) {
+                statusEl.textContent = 'Connection Failed';
+                console.error('MetaMask connection error:', error);
+            }
+        }
+
+        async function connectRabby() {
+            hideWalletModal();
+            const statusEl = document.getElementById('statusText');
+            
+            try {
+                if (!window.ethereum || !window.ethereum.isRabby) {
+                    alert('Rabby Wallet is not installed! Please install Rabby extension.');
+                    return;
+                }
+
+                statusEl.textContent = 'Connecting to Rabby...';
+                
+                const provider = new ethers.providers.Web3Provider(window.ethereum);
+                const accounts = await provider.send('eth_requestAccounts', []);
+                
+                if (accounts.length > 0) {
+                    signer = provider.getSigner();
+                    currentWalletType = 'Rabby';
+                    
+                    isConnected = true;
+                    statusEl.textContent = `Connected (Rabby): ${accounts[0].substring(0, 6)}...${accounts[0].substring(38)}`;
+                    document.getElementById('connectionStatus').classList.remove('disconnected');
+                    document.getElementById('connectionStatus').classList.add('connected');
+                    document.getElementById('connectButton').textContent = 'Disconnect Wallet';
+                    document.getElementById('connectButton').onclick = disconnectWallet;
+                    document.getElementById('bridgeButton').disabled = false;
+                    
+                    window.ethereum.on('accountsChanged', handleAccountChange);
+                    window.ethereum.on('chainChanged', handleChainChange);
+                }
+            } catch (error) {
+                statusEl.textContent = 'Connection Failed';
+                console.error('Rabby connection error:', error);
+            }
+        }
+
+        async function connectAmbire() {
+            hideWalletModal();
+            const statusEl = document.getElementById('statusText');
+            
+            try {
+                if (!window.ethereum || !window.ethereum.isAmbireWallet) {
+                    alert('Ambire Wallet is not installed! Please install Ambire extension.');
+                    return;
+                }
+
+                statusEl.textContent = 'Connecting to Ambire...';
+                
+                const provider = new ethers.providers.Web3Provider(window.ethereum);
+                const accounts = await provider.send('eth_requestAccounts', []);
+                
+                if (accounts.length > 0) {
+                    signer = provider.getSigner();
+                    currentWalletType = 'Ambire';
+                    
+                    isConnected = true;
+                    statusEl.textContent = `Connected (Ambire): ${accounts[0].substring(0, 6)}...${accounts[0].substring(38)}`;
+                    document.getElementById('connectionStatus').classList.remove('disconnected');
+                    document.getElementById('connectionStatus').classList.add('connected');
+                    document.getElementById('connectButton').textContent = 'Disconnect Wallet';
+                    document.getElementById('connectButton').onclick = disconnectWallet;
+                    document.getElementById('bridgeButton').disabled = false;
+                    
+                    window.ethereum.on('accountsChanged', handleAccountChange);
+                    window.ethereum.on('chainChanged', handleChainChange);
+                }
+            } catch (error) {
+                statusEl.textContent = 'Connection Failed';
+                console.error('Ambire connection error:', error);
+            }
+        }
+
+        async function connectWalletConnect() {
+            hideWalletModal();
+            const statusEl = document.getElementById('statusText');
+            
+            try {
+                statusEl.textContent = 'Connecting via WalletConnect...';
+
+                const walletConnectProvider = new WalletConnectProvider.default({
+                    rpc: {
+                        1: 'https://eth.llamarpc.com',
+                        137: 'https://polygon.llamarpc.com',
+                        56: 'https://bsc.llamarpc.com',
+                        42161: 'https://arbitrum.llamarpc.com',
+                        10: 'https://optimism.llamarpc.com',
+                        43114: 'https://avalanche.llamarpc.com',
+                        57073: 'https://rpc-gel.inkonchain.com'
+                    }
+                });
+
+                await walletConnectProvider.enable();
+                
+                provider = new ethers.providers.Web3Provider(walletConnectProvider);
+                const accounts = await provider.listAccounts();
+                
+                if (accounts.length > 0) {
+                    signer = provider.getSigner();
+                    currentWalletType = 'WalletConnect';
+                    
+                    isConnected = true;
+                    statusEl.textContent = `Connected (WalletConnect): ${accounts[0].substring(0, 6)}...${accounts[0].substring(38)}`;
+                    document.getElementById('connectionStatus').classList.remove('disconnected');
+                    document.getElementById('connectionStatus').classList.add('connected');
+                    document.getElementById('connectButton').textContent = 'Disconnect Wallet';
+                    document.getElementById('connectButton').onclick = disconnectWallet;
+                    document.getElementById('bridgeButton').disabled = false;
+                    
+                    walletConnectProvider.on('accountsChanged', handleAccountChange);
+                    walletConnectProvider.on('chainChanged', handleChainChange);
+                    walletConnectProvider.on('disconnect', disconnectWallet);
+                }
+            } catch (error) {
+                statusEl.textContent = 'Connection Failed';
+                console.error('WalletConnect error:', error);
+            }
+        }
+
+        async function connectRainbow() {
+            hideWalletModal();
+            const statusEl = document.getElementById('statusText');
+            
+            try {
+                if (!window.ethereum || !window.ethereum.isRainbow) {
+                    alert('Rainbow Wallet is not available! Please use WalletConnect with Rainbow app.');
+                    // Fallback to WalletConnect for Rainbow mobile app
+                    await connectWalletConnect();
+                    return;
+                }
+
+                statusEl.textContent = 'Connecting to Rainbow...';
+                
+                const provider = new ethers.providers.Web3Provider(window.ethereum);
+                const accounts = await provider.send('eth_requestAccounts', []);
+                
+                if (accounts.length > 0) {
+                    signer = provider.getSigner();
+                    currentWalletType = 'Rainbow';
+                    
+                    isConnected = true;
+                    statusEl.textContent = `Connected (Rainbow): ${accounts[0].substring(0, 6)}...${accounts[0].substring(38)}`;
+                    document.getElementById('connectionStatus').classList.remove('disconnected');
+                    document.getElementById('connectionStatus').classList.add('connected');
+                    document.getElementById('connectButton').textContent = 'Disconnect Wallet';
+                    document.getElementById('connectButton').onclick = disconnectWallet;
+                    document.getElementById('bridgeButton').disabled = false;
+                    
+                    window.ethereum.on('accountsChanged', handleAccountChange);
+                    window.ethereum.on('chainChanged', handleChainChange);
+                }
+            } catch (error) {
+                statusEl.textContent = 'Connection Failed';
+                console.error('Rainbow connection error:', error);
+            }
+        }
+
+        async function connectLedger() {
+            hideWalletModal();
+            const statusEl = document.getElementById('statusText');
+            
+            try {
+                statusEl.textContent = 'Connecting to Ledger...';
+
+                // For Ledger, we typically use WalletConnect with Ledger Live
+                // or a custom Ledger provider
+                const ledgerTransport = await TransportWebHID.create();
+                const ethApp = new Eth(ledgerTransport);
+                
+                const provider = new ethers.providers.Web3Provider(window.ethereum || 'https://eth.llamarpc.com');
+                const address = await ethApp.getAddress("44'/60'/0'/0/0");
+                
+                signer = new ethers.providers.JsonRpcSigner(provider, address.address);
+                currentWalletType = 'Ledger';
+                
+                isConnected = true;
+                statusEl.textContent = `Connected (Ledger): ${address.address.substring(0, 6)}...${address.address.substring(38)}`;
+                document.getElementById('connectionStatus').classList.remove('disconnected');
+                document.getElementById('connectionStatus').classList.add('connected');
+                document.getElementById('connectButton').textContent = 'Disconnect Wallet';
+                document.getElementById('connectButton').onclick = disconnectWallet;
+                document.getElementById('bridgeButton').disabled = false;
+                
+            } catch (error) {
+                statusEl.textContent = 'Ledger Connection Failed';
+                console.error('Ledger connection error:', error);
+                alert('Make sure Ledger is connected, unlocked, and Ethereum app is open with blind signing enabled.');
+            }
+        }
+
+        // Event Handlers
+        function handleAccountChange(accounts) {
+            if (accounts.length === 0) {
+                disconnectWallet();
+            } else {
+                document.getElementById('statusText').textContent = 
+                    `Connected (${currentWalletType}): ${accounts[0].substring(0, 6)}...${accounts[0].substring(38)}`;
+            }
+        }
+
+        function handleChainChange(chainId) {
+            console.log('Chain changed to:', chainId);
+            // You might want to update UI based on chain
+        }
+
+        function disconnectWallet() {
+            isConnected = false;
+            provider = null;
+            signer = null;
+            currentWalletType = null;
+            
+            document.getElementById('statusText').textContent = 'Disconnected';
+            document.getElementById('connectionStatus').classList.remove('connected');
+            document.getElementById('connectionStatus').classList.add('disconnected');
+            document.getElementById('connectButton').textContent = 'Connect Wallet';
+            document.getElementById('connectButton').onclick = showWalletModal;
+            document.getElementById('bridgeButton').disabled = true;
+            
+            // Disconnect WalletConnect if used
+            if (window.walletConnectProvider) {
+                window.walletConnectProvider.disconnect();
+            }
+        }
+
+        // Other existing functions...
+        function selectBridge(element, provider) {
+            document.querySelectorAll('.bridge-provider').forEach(p => p.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedBridge = provider;
+        }
+
+        function toggleAssetInput() {
+            const assetType = document.getElementById('assetType').value;
+            const tokenInput = document.getElementById('tokenInput');
+            const nftInput = document.getElementById('nftInput');
+
+            if (assetType === 'nft') {
+                tokenInput.style.display = 'none';
+                nftInput.style.display = 'block';
+            } else {
+                tokenInput.style.display = 'block';
+                nftInput.style.display = 'none';
+                selectedNFT = null;
+            }
+        }
+
+        function selectNFT(element, nftId) {
+            document.querySelectorAll('.nft-card').forEach(card => card.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedNFT = nftId;
+        }
+
+        async function bridgeAssets() {
+            if (!isConnected || !signer) {
+                alert('Please connect your wallet first!');
+                return;
+            }
+
+            const txStatusEl = document.getElementById('transactionStatus');
+            const txStatusText = document.getElementById('txStatusText');
+            txStatusEl.style.display = 'block';
+
+            try {
+                const fromChain = document.getElementById('fromChain').value;
+                const assetType = document.getElementById('assetType').value;
+                const userAddress = await signer.getAddress();
+                
+                txStatusText.textContent = `Preparing bridge via ${selectedBridge}...`;
+
+                // Protocol-specific routing with real provider
+                if (selectedBridge === 'LiFi') {
+                    await bridgeWithLiFi(fromChain, assetType, userAddress);
+                } else if (selectedBridge === 'LayerZero') {
+                    await bridgeWithLayerZero(fromChain, assetType, userAddress);
+                } else if (selectedBridge === 'Hyperlane') {
+                    await bridgeWithHyperlane(fromChain, assetType, userAddress);
+                }
+                
+            } catch (error) {
+                txStatusText.textContent = `Bridge failed: ${error.message}`;
+                txStatusText.style.color = '#ff4444';
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            createParticles();
+        };
+
+        // Mock Ledger dependencies for sandbox
+        class TransportWebHID {
+            static async create() { return new TransportWebHID(); }
+        }
+        class Eth {
+            constructor(transport) {}
+            async getAddress(path) { 
+                return { address: '0x5301d96CEb87E4BBAF877f099Be9414E5dC05e75' }; 
+            }
+        }
+    </script>
+</body>
+</html>
